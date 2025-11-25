@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Личный кабинет - Система заявок</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fa;
+        color: #333;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .logo-icon {
+        font-size: 32px;
+      }
+
+      .logo-text h1 {
+        font-size: 22px;
+        margin: 0;
+        font-weight: 700;
+      }
+
+      .logo-text p {
+        font-size: 12px;
+        opacity: 0.9;
+        margin: 2px 0 0 0;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .btn-logout {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .btn-logout:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* Container */
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+      }
+
+      /* Уведомления */
+      .notification {
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin-bottom: 25px;
+        display: none;
+        animation: slideDown 0.3s ease;
+        border-left: 4px solid;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .notification.show {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .notification.success {
+        background-color: #d4edda;
+        color: #155724;
+        border-left-color: #28a745;
+      }
+
+      .notification.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-left-color: #dc3545;
+      }
+
+      .notification.info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        border-left-color: #17a2b8;
+      }
+
+      /* Grid Layout */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      /* User Info Card */
+      .user-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+      }
+
+      .user-header {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .user-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 40px;
+        margin: 0 auto 15px;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .user-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .user-role {
+        font-size: 13px;
+        color: #6c757d;
+        background-color: #f0f0f0;
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+      }
+
+      .user-info-section {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .user-info-section:last-child {
+        border-bottom: none;
+      }
+
+      .info-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6c757d;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      .info-value {
+        font-size: 14px;
+        color: #333;
+        word-break: break-all;
+      }
+
+      .info-value a {
+        color: #007bff;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .info-value a:hover {
+        color: #0056b3;
+        text-decoration: underline;
+      }
+
+      /* Telegram Section */
+      .telegram-section {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+      }
+
+      .telegram-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .telegram-icon {
+        font-size: 24px;
+      }
+
+      .telegram-title {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .telegram-status {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 8px;
+      }
+
+      .telegram-status.connected {
+        color: #28a745;
+      }
+
+      .telegram-status.disconnected {
+        color: #dc3545;
+      }
+
+      /* Buttons */
+      button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: #0056b3;
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+      }
+
+      .btn-success {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover:not(:disabled) {
+        background-color: #218838;
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: #545b62;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      /* Requests Section */
+      .requests-section {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 15px;
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .request-stats {
+        display: flex;
+        gap: 15px;
+        font-size: 13px;
+      }
+
+      .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stat-badge {
+        background-color: #f0f0f0;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+
+      /* Filters */
+      .filters-section {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .filter-select {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 13px;
+        background-color: white;
+        cursor: pointer;
+      }
+
+      .filter-select:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+      }
+
+      /* Requests List */
+      .requests-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .request-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 18px;
+        transition: all 0.3s ease;
+        background-color: #fafafa;
+      }
+
+      .request-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-color: #007bff;
+        background-color: white;
+      }
+
+      .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        gap: 15px;
+      }
+
+      .request-id-category {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .request-id {
+        font-weight: 700;
+        color: #333;
+        font-size: 15px;
+      }
+
+      .request-category {
+        background-color: #f0f0f0;
+        color: #666;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .request-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+      }
+
+      .status-badge.new {
+        background-color: #007bff;
+      }
+
+      .status-badge.in-progress {
+        background-color: #ff9800;
+      }
+
+      .status-badge.resolved {
+        background-color: #28a745;
+      }
+
+      .status-badge.closed {
+        background-color: #6c757d;
+      }
+
+      .status-badge.rejected {
+        background-color: #dc3545;
+      }
+
+      .request-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 12px;
+        font-size: 13px;
+      }
+
+      .info-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .info-item-label {
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+      }
+
+      .info-item-value {
+        color: #333;
+        font-weight: 500;
+      }
+
+      .date-tooltip {
+        position: relative;
+        cursor: help;
+        border-bottom: 1px dotted #007bff;
+      }
+
+      .tooltip {
+        position: absolute;
+        background-color: #333;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        white-space: nowrap;
+        bottom: 120%;
+        left: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        z-index: 1000;
+      }
+
+      .date-tooltip:hover .tooltip {
+        opacity: 1;
+      }
+
+      .tooltip::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 5px;
+        border: 5px solid transparent;
+        border-top-color: #333;
+      }
+
+      .request-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .btn-detail {
+        background-color: #17a2b8;
+        color: white;
+        padding: 8px 14px;
+        font-size: 12px;
+      }
+
+      .btn-detail:hover {
+        background-color: #138496;
+      }
+
+      .btn-comment {
+        background-color: #6c757d;
+        color: white;
+        padding: 8px 14px;
+        font-size: 12px;
+      }
+
+      .btn-comment:hover:not(:disabled) {
+        background-color: #545b62;
+      }
+
+      .btn-comment:disabled {
+        background-color: #d3d3d3;
+        cursor: not-allowed;
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+      }
+
+      /* Comment Section */
+      .comment-form {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        display: none;
+      }
+
+      .comment-form.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+      }
+
+      .comment-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 80px;
+        margin-bottom: 10px;
+      }
+
+      .comment-input:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+      }
+
+      .comment-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+      }
+
+      .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .modal-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        animation: slideUp 0.3s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-header {
+        margin-bottom: 20px;
+      }
+
+      .modal-header h2 {
+        color: #333;
+        font-size: 20px;
+        margin: 0;
+      }
+
+      .modal-body {
+        margin-bottom: 25px;
+      }
+
+      .modal-footer {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      /* Telegram Input */
+      .telegram-input-group {
+        display: none;
+        animation: slideDown 0.3s ease;
+      }
+
+      .telegram-input-group.show {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .telegram-input-group input {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+
+      .telegram-input-group input:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+      }
+
+      .telegram-input-group input.error {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+      }
+
+      .field-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 4px;
+        display: none;
+      }
+
+      .field-error.show {
+        display: block;
+      }
+
+      /* Loader */
+      .loader {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .request-info {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .header-content {
+          flex-direction: column;
+          gap: 15px;
+          text-align: center;
+        }
+
+        .logo-text h1 {
+          font-size: 18px;
+        }
+
+        .request-header {
+          flex-direction: column;
+        }
+
+        .request-info {
+          grid-template-columns: 1fr;
+        }
+
+        .request-actions {
+          flex-wrap: wrap;
+        }
+
+        .filters-section {
+          flex-direction: column;
+        }
+
+        .filter-select {
+          width: 100%;
+        }
+
+        .section-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <div class="logo-section">
+          <div class="logo-icon">📋</div>
+          <div class="logo-text">
+            <h1>Система заявок</h1>
+            <p>Управление вашими заявками</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-logout" onclick="handleLogout()">🚪 Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Notification -->
+      <div id="notification" class="notification"></div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- User Info Card -->
+        <div class="user-card">
+          <div class="user-header">
+            <div class="user-avatar" id="userAvatar">👤</div>
+            <div class="user-name" id="userName">Иван Иванович Иванов</div>
+            <div class="user-role" id="userRole">Пользователь</div>
+          </div>
+
+          <div class="user-info-section">
+            <div class="info-label">Телефон</div>
+            <div class="info-value" id="userPhone">+375 (29) 123-45-67</div>
+          </div>
+
+          <div class="user-info-section">
+            <div class="info-label">Электронная почта</div>
+            <div class="info-value">
+              <a href="mailto:ivan@example.com" id="userEmail"
+                >ivan@example.com</a
+              >
+            </div>
+          </div>
+
+          <div class="telegram-section">
+            <div class="telegram-header">
+              <span class="telegram-icon">✈️</span>
+              <span class="telegram-title">Telegram</span>
+            </div>
+
+            <div id="telegramDisplay">
+              <div class="telegram-status disconnected">❌ Не подключен</div>
+              <button
+                class="btn-primary btn-sm"
+                style="width: 100%; margin-top: 12px"
+                onclick="showTelegramInput()"
+              >
+                + Добавить Telegram
+              </button>
+            </div>
+
+            <div id="telegramForm" class="telegram-input-group">
+              <input
+                type="text"
+                id="telegramId"
+                placeholder="Введите ваш Telegram ID"
+                inputmode="numeric"
+                onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+              />
+              <div class="field-error" id="telegramError"></div>
+              <div class="btn-group">
+                <button
+                  type="button"
+                  class="btn-secondary btn-sm"
+                  style="flex: 1"
+                  onclick="cancelTelegram()"
+                >
+                  Отменить
+                </button>
+                <button
+                  type="button"
+                  class="btn-success btn-sm"
+                  style="flex: 1"
+                  onclick="saveTelegram()"
+                >
+                  Сохранить
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Requests Section -->
+        <div class="requests-section">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Мои заявки</div>
+              <div class="request-stats">
+                <div class="stat-item">
+                  Всего: <span class="stat-badge" id="totalRequests">5</span>
+                </div>
+                <div class="stat-item">
+                  В работе:
+                  <span class="stat-badge" id="activeRequests">2</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="createRequest()">
+              ✏️ Создать заявку
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="filters-section">
+            <select
+              class="filter-select"
+              id="statusFilter"
+              onchange="applyFilters()"
+            >
+              <option value="">Все статусы</option>
+              <option value="new">Новая</option>
+              <option value="in-progress">В работе</option>
+              <option value="resolved">Решена</option>
+              <option value="closed">Закрыта</option>
+              <option value="rejected">Отклонена</option>
+            </select>
+            <select
+              class="filter-select"
+              id="categoryFilter"
+              onchange="applyFilters()"
+            >
+              <option value="">Все категории</option>
+              <option value="technical">Техническая проблема</option>
+              <option value="payment">Проблема с платежом</option>
+              <option value="access">Доступ</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <!-- Requests List -->
+          <div class="requests-list" id="requestsList">
+            <!-- Requests will be loaded here -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state" style="display: none">
+            <div class="empty-state-icon">📭</div>
+            <h3>Заявок не найдено</h3>
+            <p>Создайте вашу первую заявку, чтобы начать</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logoutModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚠️ Выход из системы</h2>
+        </div>
+        <div class="modal-body">Вы уверены, что хотите выйти?</div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="closeLogoutModal()">
+            Отмена
+          </button>
+          <button
+            class="btn-logout"
+            style="background-color: #dc3545"
+            onclick="confirmLogout()"
+          >
+            Да, выйти
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mock data
+      const mockUser = {
+        id: 1,
+        firstName: "Иван",
+        lastName: "Иванов",
+        patronymic: "Иванович",
+        email: "ivan@example.com",
+        phone: "+375 (29) 123-45-67",
+        role: "Пользователь",
+        telegram: null,
+      };
+
+      const mockRequests = [
+        {
+          id: 1,
+          number: "ЗАЯВКА-00001",
+          status: "new",
+          category: "technical",
+          categoryName: "Техническая проблема",
+          createdAt: "2024-03-15T10:30:00",
+          createdAtFormatted: "15.03.2024 в 10:30",
+          comments: 0,
+        },
+        {
+          id: 2,
+          number: "ЗАЯВКА-00002",
+          status: "in-progress",
+          category: "payment",
+          categoryName: "Проблема с платежом",
+          createdAt: "2024-03-14T14:15:00",
+          createdAtFormatted: "14.03.2024 в 14:15",
+          comments: 2,
+        },
+        {
+          id: 3,
+          number: "ЗАЯВКА-00003",
+          status: "resolved",
+          category: "access",
+          categoryName: "Доступ",
+          createdAt: "2024-03-13T09:45:00",
+          createdAtFormatted: "13.03.2024 в 09:45",
+          comments: 1,
+        },
+        {
+          id: 4,
+          number: "ЗАЯВКА-00004",
+          status: "closed",
+          category: "other",
+          categoryName: "Другое",
+          createdAt: "2024-03-12T16:20:00",
+          createdAtFormatted: "12.03.2024 в 16:20",
+          comments: 3,
+        },
+        {
+          id: 5,
+          number: "ЗАЯВКА-00005",
+          status: "rejected",
+          category: "technical",
+          categoryName: "Техническая проблема",
+          createdAt: "2024-03-11T11:00:00",
+          createdAtFormatted: "11.03.2024 в 11:00",
+          comments: 0,
+        },
+      ];
+
+      let filteredRequests = [...mockRequests];
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeUser();
+        renderRequests();
+      });
+
+      // Initialize user data
+      function initializeUser() {
+        document.getElementById(
+          "userName"
+        ).textContent = `${mockUser.lastName} ${mockUser.firstName} ${mockUser.patronymic}`;
+        document.getElementById("userRole").textContent = mockUser.role;
+        document.getElementById("userPhone").textContent = mockUser.phone;
+        document.getElementById("userEmail").textContent = mockUser.email;
+        document.getElementById("userEmail").href = `mailto:${mockUser.email}`;
+
+        // Avatar first letters
+        const initials = mockUser.firstName[0] + mockUser.lastName[0];
+        document.getElementById("userAvatar").textContent = initials;
+      }
+
+      // Render requests
+      function renderRequests() {
+        const requestsList = document.getElementById("requestsList");
+        const emptyState = document.getElementById("emptyState");
+
+        if (filteredRequests.length === 0) {
+          requestsList.innerHTML = "";
+          emptyState.style.display = "block";
+          return;
+        }
+
+        emptyState.style.display = "none";
+        requestsList.innerHTML = filteredRequests
+          .map(
+            (request) => `
+                <div class="request-card">
+                    <div class="request-header">
+                        <div class="request-id-category">
+                            <div class="request-id">${request.number}</div>
+                            <div class="request-category">${
+                              request.categoryName
+                            }</div>
+                        </div>
+                        <div class="request-status">
+                            <div class="status-badge ${getStatusClass(
+                              request.status
+                            )}">
+                                ${getStatusName(request.status)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="request-info">
+                        <div class="info-item">
+                            <div class="info-item-label">Дата создания</div>
+                            <div class="info-item-value date-tooltip">
+                                ${request.createdAtFormatted}
+                                <div class="tooltip">
+                                    ${new Date(
+                                      request.createdAt
+                                    ).toLocaleString("ru-RU", {
+                                      year: "numeric",
+                                      month: "long",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                      second: "2-digit",
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-item-label">Комментарии</div>
+                            <div class="info-item-value">${
+                              request.comments
+                            } комментариев</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-item-label">Статус</div>
+                            <div class="info-item-value">${getStatusName(
+                              request.status
+                            )}</div>
+                        </div>
+                    </div>
+
+                    <div class="request-actions">
+                        <button class="btn-detail" onclick="viewRequestDetails(${
+                          request.id
+                        })">
+                            👁️ Подробнее
+                        </button>
+                        <button class="btn-comment ${
+                          isCommentDisabled(request.status) ? "disabled" : ""
+                        }" 
+                                onclick="toggleCommentForm(${request.id})"
+                                ${
+                                  isCommentDisabled(request.status)
+                                    ? "disabled"
+                                    : ""
+                                }>
+                            💬 Комментарий
+                        </button>
+                    </div>
+
+                    <div class="comment-form" id="commentForm-${request.id}">
+                        <textarea class="comment-input" id="commentText-${
+                          request.id
+                        }" 
+                                  placeholder="Введите ваш комментарий..."></textarea>
+                        <div class="comment-actions">
+                            <button type="button" class="btn-secondary btn-sm" 
+                                    onclick="toggleCommentForm(${request.id})">
+                                Отмена
+                            </button>
+                            <button type="button" class="btn-success btn-sm" 
+                                    onclick="submitComment(${request.id})">
+                                Отправить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+
+        updateStats();
+      }
+
+      // Get status class
+      function getStatusClass(status) {
+        const statusMap = {
+          new: "new",
+          "in-progress": "in-progress",
+          resolved: "resolved",
+          closed: "closed",
+          rejected: "rejected",
+        };
+        return statusMap[status] || "new";
+      }
+
+      // Get status name
+      function getStatusName(status) {
+        const statusMap = {
+          new: "Новая",
+          "in-progress": "В работе",
+          resolved: "Решена",
+          closed: "Закрыта",
+          rejected: "Отклонена",
+        };
+        return statusMap[status] || "Неизвестно";
+      }
+
+      // Check if comment is disabled
+      function isCommentDisabled(status) {
+        return status === "closed" || status === "rejected";
+      }
+
+      // Update stats
+      function updateStats() {
+        const total = mockRequests.length;
+        const active = mockRequests.filter(
+          (r) => r.status === "in-progress"
+        ).length;
+
+        document.getElementById("totalRequests").textContent = total;
+        document.getElementById("activeRequests").textContent = active;
+      }
+
+      // Toggle comment form
+      function toggleCommentForm(requestId) {
+        const form = document.getElementById(`commentForm-${requestId}`);
+        form.classList.toggle("show");
+
+        if (form.classList.contains("show")) {
+          setTimeout(() => {
+            document.getElementById(`commentText-${requestId}`).focus();
+          }, 100);
+        }
+      }
+
+      // Submit comment
+      function submitComment(requestId) {
+        const textarea = document.getElementById(`commentText-${requestId}`);
+        const text = textarea.value.trim();
+
+        if (!text) {
+          showNotification("Введите текст комментария", "error");
+          return;
+        }
+
+        showNotification("Комментарий добавлен успешно!", "success");
+        textarea.value = "";
+        toggleCommentForm(requestId);
+      }
+
+      // View request details
+      function viewRequestDetails(requestId) {
+        const request = mockRequests.find((r) => r.id === requestId);
+        showNotification(
+          `Перенаправление на детали заявки ${request.number}`,
+          "info"
+        );
+        // window.location.href = `/requests/${requestId}`;
+      }
+
+      // Create request
+      function createRequest() {
+        showNotification("Перенаправление на создание заявки", "info");
+        // window.location.href = '/requests/create';
+      }
+
+      // Apply filters
+      function applyFilters() {
+        const statusFilter = document.getElementById("statusFilter").value;
+        const categoryFilter = document.getElementById("categoryFilter").value;
+
+        filteredRequests = mockRequests.filter((request) => {
+          const statusMatch = !statusFilter || request.status === statusFilter;
+          const categoryMatch =
+            !categoryFilter || request.category === categoryFilter;
+          return statusMatch && categoryMatch;
+        });
+
+        renderRequests();
+      }
+
+      // Telegram functions
+      function showTelegramInput() {
+        document.getElementById("telegramDisplay").style.display = "none";
+        document.getElementById("telegramForm").classList.add("show");
+        document.getElementById("telegramId").focus();
+      }
+
+      function cancelTelegram() {
+        document.getElementById("telegramId").value = "";
+        document.getElementById("telegramError").classList.remove("show");
+        document.getElementById("telegramForm").classList.remove("show");
+        document.getElementById("telegramDisplay").style.display = "block";
+      }
+
+      function saveTelegram() {
+        const telegramId = document.getElementById("telegramId").value.trim();
+        const errorElement = document.getElementById("telegramError");
+
+        errorElement.classList.remove("show");
+
+        if (!telegramId) {
+          showTelegramError("Введите Telegram ID");
+          return;
+        }
+
+        if (!/^\d{5,32}$/.test(telegramId)) {
+          showTelegramError("Введите корректный Telegram ID (5-32 цифры)");
+          return;
+        }
+
+        // Save
+        mockUser.telegram = telegramId;
+        showNotification("Telegram ID успешно сохранен!", "success");
+
+        // Update display
+        const telegramStatus = document.querySelector(".telegram-status");
+        telegramStatus.classList.remove("disconnected");
+        telegramStatus.classList.add("connected");
+        telegramStatus.textContent = `✅ Подключен: ${telegramId}`;
+
+        cancelTelegram();
+      }
+
+      function showTelegramError(message) {
+        const errorElement = document.getElementById("telegramError");
+        const input = document.getElementById("telegramId");
+
+        errorElement.textContent = message;
+        errorElement.classList.add("show");
+        input.classList.add("error");
+      }
+
+      // Logout functions
+      function handleLogout() {
+        document.getElementById("logoutModal").classList.add("show");
+      }
+
+      function closeLogoutModal() {
+        document.getElementById("logoutModal").classList.remove("show");
+      }
+
+      function confirmLogout() {
+        closeLogoutModal();
+        showNotification("Вы успешно вышли из системы", "success");
+
+        setTimeout(() => {
+          // window.location.href = '/login';
+          alert("Вы будете перенаправлены на страницу входа");
+        }, 1500);
+      }
+
+      // Notifications
+      function showNotification(message, type = "info") {
+        const notification = document.getElementById("notification");
+        notification.textContent = message;
+        notification.className = `notification show ${type}`;
+
+        if (type !== "error") {
+          setTimeout(() => {
+            notification.classList.remove("show");
+          }, 4000);
+        }
+      }
+
+      // Close modal on background click
+      window.addEventListener("click", function (event) {
+        const modal = document.getElementById("logoutModal");
+        if (event.target === modal) {
+          closeLogoutModal();
+        }
+      });
+    </script>
+  </body>
+</html>
